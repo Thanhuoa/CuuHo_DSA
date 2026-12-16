@@ -1,0 +1,9 @@
+=== dotnet --info
+bash: line 44: dotnet: command not found
+exit=127
+=== Release build
+bash: line 44: dotnet: command not found
+exit=127
+=== MSTest
+bash: line 44: dotnet: command not found
+exit=127

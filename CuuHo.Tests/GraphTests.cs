@@ -1,0 +1,15 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using CuuHoLuLut.Contracts;
+using CuuHo.Core.Graph;
+namespace CuuHo.Tests;
+[TestClass] public class GraphTests
+{
+    public static RescueGraph Sample(){var g=new RescueGraph();for(int i=0;i<5;i++)g.ThemNut(new(){Id=i,LaTramCuuHo=i==0||i==4});g.ThemDuong(new(){Id=1,TuNut=0,DenNut=1,ThoiGianPhut=4,MucNuocCm=30});g.ThemDuong(new(){Id=2,TuNut=1,DenNut=2,ThoiGianPhut=6,MucNuocCm=30});g.ThemDuong(new(){Id=3,TuNut=0,DenNut=2,ThoiGianPhut=15,MucNuocCm=30});g.ThemDuong(new(){Id=4,TuNut=2,DenNut=3,ThoiGianPhut=1,MucNuocCm=20});return g;}
+    [TestMethod] public void RouteBothWaysBlockedThresholdAndNoPath(){var g=Sample();var d=new Dijkstra();var x=new Xuong{MucNuocToiThieuCm=30};var r=d.TimDuong(g,0,2,x);Assert.AreEqual(10d,r.TongPhut);CollectionAssert.AreEqual(new[]{0,1,2},r.CacNut);Assert.AreEqual(10d,d.TimDuong(g,2,0,x).TongPhut);Assert.AreEqual(0d,d.TimDuong(g,0,0,x).TongPhut);Assert.IsFalse(d.TimDuong(g,0,3,x).TimThay);Assert.IsFalse(d.TimDuong(g,0,4,x).TimThay);g.CapNhatDuong(2,30,true);Assert.AreEqual(15d,d.TimDuong(g,0,2,x).TongPhut);}
+    [TestMethod] public void CompareFloydWarshall(){var g=Sample();var x=new Xuong{MucNuocToiThieuCm=20};int n=g.SoNut;var dist=new double[n,n];for(int i=0;i<n;i++)for(int j=0;j<n;j++)dist[i,j]=i==j?0:double.PositiveInfinity;foreach(var r in g.Roads)if(RescueGraph.DiDuoc(r,x))dist[r.TuNut,r.DenNut]=dist[r.DenNut,r.TuNut]=Math.Min(dist[r.TuNut,r.DenNut],r.ThoiGianPhut);for(int k=0;k<n;k++)for(int i=0;i<n;i++)for(int j=0;j<n;j++)dist[i,j]=Math.Min(dist[i,j],dist[i,k]+dist[k,j]);for(int i=0;i<n;i++)for(int j=0;j<n;j++)Assert.AreEqual(dist[i,j],new Dijkstra().TimDuong(g,i,j,x).TongPhut);}
+    [TestMethod] public void BfsMultiSourceAndEmpty(){var bfs=new MultiSourceBfs();Assert.AreEqual(0,bfs.TimNutCoLap(new RescueGraph(),new Xuong()).Count);var g=Sample();CollectionAssert.AreEqual(new[]{3},bfs.TimNutCoLap(g,new Xuong{MucNuocToiThieuCm=30}));Assert.AreEqual(0,bfs.TimNutCoLap(g,new Xuong{MucNuocToiThieuCm=20}).Count);}
+    [TestMethod] public void GridMatchesBruteForceWithNegativeAndBoundary(){var grid=new SpatialHashGrid(10);var list=new List<TinCauCuu>();for(int i=0;i<100;i++){var t=new TinCauCuu{Id=i,X=i-50,Y=0};list.Add(t);grid.Them(t);}var expected=list.FindAll(t=>Math.Abs(t.X)<=10).ConvertAll(t=>t.Id);var actual=grid.TimGan(0,0,10).ConvertAll(t=>t.Id);CollectionAssert.AreEquivalent(expected,actual);Assert.IsTrue(grid.Xoa(50));Assert.IsFalse(grid.Xoa(50));Assert.AreEqual(0,grid.TimGan(0,0,0).Count);grid.Them(new(){Id=51,X=100,Y=100});Assert.AreEqual(0,grid.TimGan(1,0,0).Count);}
+    [TestMethod] public void NoStationAndZeroWeight(){var g=new RescueGraph();g.ThemNut(new(){Id=0});g.ThemNut(new(){Id=1});g.ThemDuong(new(){Id=1,TuNut=0,DenNut=1,MucNuocCm=0,ThoiGianPhut=0});Assert.AreEqual(0d,new Dijkstra().TimDuong(g,0,1,new Xuong()).TongPhut);CollectionAssert.AreEqual(new[]{0,1},new MultiSourceBfs().TimNutCoLap(g,new Xuong()));}
+}

@@ -1,0 +1,5 @@
+Cô lập theo ngưỡng 30 : [3, 5]
+Cô lập theo ngưỡng 15 : [5]
+Hồ sơ -> xuồng -> phút: [(1, 1, 10.0), (2, 3, 13.0), (4, None, None)]
+Túi 5kg: (16, 5, ['Nước uống', 'Lương khô'])
+PASS oracle CSV; không xác nhận chương trình C# chạy đúng.

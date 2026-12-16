@@ -1,0 +1,35 @@
+@using CuuHo.Core.Dispatch
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+<article class="panel">
+    <div class="eyebrow">THỰC NGHIỆM ĐỘC LẬP / DỮ LIỆU GIẢ LẬP</div>
+    <h2>So sánh chiến lược cứu hộ</h2>
+    <p>Đồ thị 25 điểm, cùng seed và lịch đến cho mỗi chiến lược. Không thay đổi phiên đang mô phỏng. Trạm không giới hạn, nhiên liệu tắt, không có sự kiện đổi đường. Cứu từng phần bật cho cả năm chính sách.</p>
+    <div class="fields"><label>Số hồ sơ (1–500)<input type="number" min="1" max="500" @bind="count" disabled="@busy" /></label><label>Số xuồng (1–30)<input type="number" min="1" max="30" @bind="boats" disabled="@busy" /></label><label>Seed<input type="number" @bind="seed" disabled="@busy" /></label><label>Giới hạn phút (1–3000)<input type="number" min="1" max="3000" @bind="horizon" disabled="@busy" /></label></div>
+    <div class="actions"><button @onclick="Run" disabled="@busy">Chạy 5 chiến lược</button><button class="secondary" @onclick="Export" disabled="@(busy||rows.Count==0)">Xuất CSV</button></div>
+    <p role="status">@status</p>
+    <div class="tablewrap"><table><thead><tr><th>Chiến lược</th><th>Đã cứu / tổng</th><th>Tỷ lệ %</th><th>Chờ đón TB</th><th>Về trạm TB</th><th>Chờ nhóm bị thương TB</th><th>Chuyến</th><th>Phút chiến dịch</th><th>Phút-xuồng</th><th>Runtime ms</th><th>DP / fallback</th><th>Kết thúc</th></tr></thead><tbody>
+    @foreach(var r in rows){<tr><td>@r.Strategy</td><td>@r.Safe / @r.Total</td><td>@F(r.Rate)</td><td>@F(r.MeanPickup)</td><td>@F(r.MeanSafety)</td><td>@F(r.MeanInjuredGroupPickup)</td><td>@r.Trips</td><td>@F(r.Elapsed)</td><td>@F(r.Travel)</td><td>@F(r.RuntimeMs)</td><td>@r.OptimalRounds / @r.FallbackRounds</td><td>@r.Stop</td></tr>}
+    </tbody></table></div>
+    @foreach(var r in rows){<div><b>@r.Strategy — @F(r.Rate)%</b><progress max="100" value="@r.Rate"></progress></div>}
+    <p>Trung bình tính theo người đã về trạm, nhóm bị thương là cả nhóm có cờ bị thương. Không so sánh thời gian trung bình mà bỏ qua tỷ lệ cứu. Runtime gồm vòng mô phỏng, không gồm sinh dữ liệu. Optimal có thể chuyển tham lam khi vượt giới hạn.</p>
+</article>
+@code {
+    private int count=100,boats=10,seed=42,horizon=600;
+    private bool busy;
+    private string status="Chưa chạy thực nghiệm.";
+    private List<ExperimentLab.Result> rows=new();
+    private static string F(double? v)=>v?.ToString("0.##")??"—";
+    private async Task Run(){
+        if(busy)return;busy=true;rows.Clear();status="Đang thực nghiệm";
+        int n=count,b=boats,s=seed,h=horizon;
+        try{
+            foreach(var p in Enum.GetValues<ExperimentLab.Policy>()){
+                var r=await Task.Run(()=>ExperimentLab.Run(p,n,b,s,h));rows.Add(r);status=$"Đã chạy {rows.Count}/5";StateHasChanged();
+            }
+            status="Hoàn thành 5 chiến lược.";
+        }catch(Exception e){status="Thực nghiệm chưa hoàn thành: "+e.Message;}
+        finally{busy=false;}
+    }
+    private async Task Export(){try{await JS.InvokeVoidAsync("cuuhoDownload","thuc-nghiem-v33.csv",System.Text.Encoding.UTF8.GetBytes(ExperimentLab.Csv(rows)));}catch(Exception e){status=e.Message;}}
+}

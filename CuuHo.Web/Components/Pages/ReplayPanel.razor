@@ -1,0 +1,23 @@
+@using CuuHo.Core.Data
+<article class="panel">
+<h2>Phát lại lịch sử mô phỏng</h2><p>Ảnh chụp gần nhất (tối đa 300), không thay đổi phiên đang chạy. Dừng mô phỏng để xem ổn định; nạp mẫu mới sẽ xóa lịch sử trong RAM.</p>
+<div class="actions"><button @onclick="OnExport">Xuất JSON</button><label>Nạp lịch sử chỉ đọc <InputFile OnChange="OnImport" accept=".json" /></label></div>
+@if(Frames.Length>0){var f=Frames[Math.Clamp(index,0,Frames.Length-1)];
+<h3>Khung @(Math.Clamp(index,0,Frames.Length-1)+1) / @Frames.Length — @f.Time.AddHours(7).ToString("HH:mm:ss")</h3>
+<div class="actions"><button @onclick="()=>index=0">Đầu</button><button @onclick="()=>index=Math.Max(0,index-1)">Trước</button><button @onclick="()=>index=Math.Min(Frames.Length-1,index+1)">Tiếp</button><button @onclick="()=>index=Frames.Length-1">Cuối</button></div>
+<input aria-label="Khung lịch sử" type="range" min="0" max="@(Frames.Length-1)" @bind="index" @bind:event="oninput" />
+<p>Còn chờ: @f.Waiting · Trên xuồng: @f.Aboard · An toàn: @f.Safe / @f.Total</p>
+<svg class="map" viewBox="@($"0 0 {Fmt(f.Width)} {Fmt(f.Height)}")" role="img" aria-label="Bản đồ lịch sử"><rect width="100%" height="100%" fill="#e1eff6"/>
+@foreach(var r in f.Roads){var a=f.Nodes[r.From];var b=f.Nodes[r.To];<line x1="@Fmt(a.X)" y1="@Fmt(a.Y)" x2="@Fmt(b.X)" y2="@Fmt(b.Y)" stroke="@(r.Blocked?"#b91c1c":"#819eab")" stroke-width="3"/>}
+@foreach(var n in f.Nodes){<circle cx="@Fmt(n.X)" cy="@Fmt(n.Y)" r="14" fill="@(n.Station?"#15803d":n.Waiting>0?"#b91c1c":"#64748b")"/><g><text x="@Fmt(n.X)" y="@Fmt(n.Y+4)" text-anchor="middle" fill="white" font-size="11">@n.Id</text></g>}
+@foreach(var b in f.Boats){<rect x="@Fmt(b.X-10)" y="@Fmt(b.Y-28)" width="20" height="12" rx="3" fill="#087dac"/><g><text x="@Fmt(b.X)" y="@Fmt(b.Y-32)" text-anchor="middle" font-size="11">X@(b.Id) (@b.Load)</text></g>}
+</svg><div class="tablewrap"><table><thead><tr><th>Xuồng</th><th>Tải</th><th>Nhiên liệu</th><th>Trạng thái</th></tr></thead><tbody>@foreach(var b in f.Boats){<tr><td>X@(b.Id)</td><td>@b.Load / @b.Capacity</td><td>@b.Fuel.ToString("0.##")</td><td>@b.Phase</td></tr>}</tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Trạm</th><th>Đang ở</th><th>Đặt trước</th><th>Nước / ăn / sơ cứu</th></tr></thead><tbody>@foreach(var s in f.Stations){<tr><td>@s.Id</td><td>@s.Occupied</td><td>@s.Reserved</td><td>@s.Water / @s.Food / @s.Medical</td></tr>}</tbody></table></div>
+}</article>
+@code {
+ [Parameter] public ReplayFrame[] Frames {get;set;}=[];
+ [Parameter] public EventCallback OnExport {get;set;}
+ [Parameter] public EventCallback<InputFileChangeEventArgs> OnImport {get;set;}
+ private int index;
+ private static string Fmt(double n)=>n.ToString("0.###",CultureInfo.InvariantCulture);
+}

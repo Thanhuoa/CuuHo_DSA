@@ -1,0 +1,32 @@
+=== Scripts/check_cooperative_assignment_oracle.py ===
+PASS: 18 người bảo toàn, ETA phối hợp 30 phút; phân công 15 vs 9 phút; 300 ma trận DP Python đối chiếu vét cạn. Không xác nhận C#.
+=== Scripts/check_dense20.py ===
+Cô lập 15 cm: [18, 19]
+Cô lập 30 cm: [14, 18, 19]
+Mở đường 26: [] (15cm); [14] (30cm)
+4 → 14 (15cm): 21.0 phút; 30cm: không có đường
+0 → 6 (30cm): 4.0 phút
+PASS dữ liệu, kết nối, hồ sơ trùng và tuyến tham chiếu 20 điểm; chưa chạy C#.
+=== Scripts/check_dynamic_partial_oracle.py ===
+PASS oracle cứu từng phần: [(0, 13, 0, 0), (20.0, 5, 8, 0), (30.0, 5, 0, 8), (50.0, 0, 5, 8), (60.0, 0, 0, 13)]
+PASS oracle độ sâu 31/32/40/46 cm => 0/1/5/8 người tối đa.
+PASS oracle lũ động: đón 4 phút 20, dừng phút 21–28, về trạm phút 42 (tính tay).
+Chỉ đối chiếu dữ liệu và quy tắc mô phỏng; chưa biên dịch/chạy C#.
+=== Scripts/check_fixture_oracle.py ===
+Cô lập theo ngưỡng 30 : [3, 5]
+Cô lập theo ngưỡng 15 : [5]
+Hồ sơ -> xuồng -> phút: [(1, 1, 10.0), (2, 3, 13.0), (4, None, None)]
+Túi 5kg: (16, 5, ['Nước uống', 'Lương khô'])
+PASS oracle CSV; không xác nhận chương trình C# chạy đúng.
+=== Scripts/check_load_depth_oracle.py ===
+PASS oracle: 30 cm khi rỗng, 38 cm với 4 người, 42 cm với 6 người, 46 cm khi đầy.
+Đi A-B-C: 10p; về C-A: 15p. Cứu 4 người: 35p.
+C-D 40 cm: đi với 4 người được, về với 6 người không được. 42 cm: cứu đa điểm 51p.
+C-A 37 cm: không có đường về với 4 người; 38 cm: đi được. C-D 34 cm: cứu riêng 2 người trong 41p.
+Chỉ đối chiếu CSV bằng Floyd–Warshall; chưa chạy C#.
+=== Scripts/check_multistop_oracle.py ===
+PASS oracle: tải tại các mốc [(20.0, 4), (32.0, 6), (49.0, 8)] về trạm 54.0 phút; từng điểm 84.0 phút; chỉ đón trên đường về 40.0 phút.
+Kết quả đối chiếu CSV bằng Floyd–Warshall và tính tay, không xác nhận chương trình C# chạy đúng.
+=== Scripts/verify_static.py ===
+PASS kiểm tra tĩnh: Contracts SHA-256, XML, project references, 4 project trong Solution, mẫu collection cấm, schema/fixture cơ bản và tách train/test.
+27 file Core; 5 csproj (4 chính + 1 tiện ích). Không xác nhận build/test C#.

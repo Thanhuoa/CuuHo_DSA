@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup>
+  <!-- Không cho phép nghiệm thu bằng hợp đồng rỗng. -->
+  <Target Name="RequireOriginalContracts" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/Contracts.cs')" Text="Thiếu Contracts.cs gốc. Hãy cung cấp file trước khi build." />
+  </Target>
+</Project>

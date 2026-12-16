@@ -1,0 +1,26 @@
+@using CuuHo.Core.Structures
+<article class="panel"><h2>Phòng cấu trúc dữ liệu</h2><p>Thao tác trên cấu trúc Core thật, độc lập với phiên cứu hộ. Chọn một giá trị nguyên rồi thêm, lấy hoặc xóa.</p>
+<div class="fields"><label>Giá trị<input type="number" @bind="value" /></label><label>Ưu tiên / giá trị băm<input type="number" @bind="priority" /></label></div>
+<button class="secondary" @onclick="Reset">Khởi tạo lại phòng</button><p role="status">@message</p>
+<h3>Hàng đợi vòng — FIFO</h3><p>Thêm / lấy O(1) trung bình khấu hao; ảnh chụp O(n).</p><div class="actions"><button @onclick="Enqueue">Thêm cuối</button><button @onclick="Dequeue">Lấy đầu</button></div>
+<div class="labcells">@foreach(var n in queue.Snapshot()){<span>@n</span>}</div><p>Đầu → cuối · @queue.SoLuong phần tử</p>
+<h3>Max-Heap / Min-Heap</h3><p>Thêm / lấy O(log n); gốc ở chỉ số 0, con tại 2i+1 và 2i+2.</p><div class="actions"><button @onclick="PushMax">Thêm Max</button><button @onclick="PopMax">Lấy Max</button><button @onclick="PushMin">Thêm Min</button><button @onclick="PopMin">Lấy Min</button></div>
+@foreach(var heap in new BinaryHeap<int>[] {max,min}){var data=heap.Snapshot();<h4>@(heap==max?"Max-Heap":"Min-Heap")</h4><div class="labcells">@for(int i=0;i<data.Length;i++){<span title="Chỉ số @i">@data[i].Item : @data[i].Priority</span>}</div>}
+<h3>Bảng băm móc xích</h3><p>Thêm, tìm và xóa O(1) kỳ vọng; O(n) xấu nhất. Hệ số tải vượt 0,75 sẽ tăng bucket.</p><div class="actions"><button @onclick="Put">Gán khóa</button><button @onclick="Find">Tìm khóa</button><button @onclick="Remove">Xóa khóa</button></div>
+@{var buckets=hash.Snapshot();}<p>@hash.SoLuong khóa / @hash.BucketCount bucket</p><div class="tablewrap"><table><thead><tr><th>Bucket</th><th>Chuỗi khóa : giá trị</th></tr></thead><tbody>@for(int i=0;i<buckets.Length;i++){<tr><td>@i</td><td>@string.Join(" → ",buckets[i].Select(p=>$"{p.Key}:{p.Value}"))</td></tr>}</tbody></table></div>
+</article>
+@code {
+ private CircularQueue<int> queue=new(); private MaxHeap<int> max=new(); private MinHeap<int> min=new(); private ChainedHashTable<int,int> hash=new(4);
+ private int value=1,priority=10; private string message="";
+ private void Reset(){queue=new();max=new();min=new();hash=new(4);message="Đã khởi tạo lại.";}
+ private bool Room(int count){if(count<32)return true;message="Giới hạn 32 phần tử trong phòng học.";return false;}
+ private void Enqueue(){if(Room(queue.SoLuong)){queue.Them(value);message=$"Thêm {value} vào cuối.";}}
+ private void Dequeue(){message=queue.ThuLay(out var n)?$"Lấy {n} từ đầu.":"Hàng đợi rỗng.";}
+ private void PushMax(){if(Room(max.SoLuong)){max.Them(value,priority);message="Đã thêm Max-Heap.";}}
+ private void PushMin(){if(Room(min.SoLuong)){min.Them(value,priority);message="Đã thêm Min-Heap.";}}
+ private void PopMax(){message=max.ThuLay(out var n,out var p)?$"Lấy {n}, ưu tiên {p}.":"Max-Heap rỗng.";}
+ private void PopMin(){message=min.ThuLay(out var n,out var p)?$"Lấy {n}, ưu tiên {p}.":"Min-Heap rỗng.";}
+ private void Put(){if(hash.ThuTim(value,out _)||Room(hash.SoLuong)){hash.GanGiaTri(value,priority);message="Đã gán khóa.";}}
+ private void Find(){message=hash.ThuTim(value,out var n)?$"Tìm thấy {value}: {n}":"Không tìm thấy khóa.";}
+ private void Remove(){message=hash.Xoa(value)?"Đã xóa khóa.":"Không tìm thấy khóa.";}
+}

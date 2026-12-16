@@ -1,0 +1,6 @@
+Cô lập 15 cm: [18, 19]
+Cô lập 30 cm: [14, 18, 19]
+Mở đường 26: [] (15cm); [14] (30cm)
+4 → 14 (15cm): 21.0 phút; 30cm: không có đường
+0 → 6 (30cm): 4.0 phút
+PASS dữ liệu, kết nối, hồ sơ trùng và tuyến tham chiếu 20 điểm; chưa chạy C#.

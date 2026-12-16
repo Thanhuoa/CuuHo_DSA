@@ -1,0 +1,4 @@
+PASS oracle cứu từng phần: [(0, 13, 0, 0), (20.0, 5, 8, 0), (30.0, 5, 0, 8), (50.0, 0, 5, 8), (60.0, 0, 0, 13)]
+PASS oracle độ sâu 31/32/40/46 cm => 0/1/5/8 người tối đa.
+PASS oracle lũ động: đón 4 phút 20, dừng phút 21–28, về trạm phút 42 (tính tay).
+Chỉ đối chiếu dữ liệu và quy tắc mô phỏng; chưa biên dịch/chạy C#.

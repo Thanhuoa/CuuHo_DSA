@@ -1,0 +1,5 @@
+PASS oracle: 30 cm khi rỗng, 38 cm với 4 người, 42 cm với 6 người, 46 cm khi đầy.
+Đi A-B-C: 10p; về C-A: 15p. Cứu 4 người: 35p.
+C-D 40 cm: đi với 4 người được, về với 6 người không được. 42 cm: cứu đa điểm 51p.
+C-A 37 cm: không có đường về với 4 người; 38 cm: đi được. C-D 34 cm: cứu riêng 2 người trong 41p.
+Chỉ đối chiếu CSV bằng Floyd–Warshall; chưa chạy C#.

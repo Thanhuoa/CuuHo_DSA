@@ -1,0 +1,9 @@
+# V3.0 – môi trường lũ giả lập
+
+Mở menu 12. Chọn hình chữ nhật chứa các trung điểm cạnh và vị trí hồ sơ hiện hữu. Tạo vùng với mực tham chiếu 100 cm; cao độ tương đối mỗi đối tượng = 100 − độ sâu hiện tại. Đặt 120 cm và áp dụng: độ sâu tăng 20 cm. Đặt 80 cm: độ sâu giảm 20 cm so với ban đầu, tối thiểu 0. Không tự mở đường bị chặn. Có thể hẹn nhiều mốc trên Min-Heap hiện hữu. Sự kiện cập nhật vùng dùng đúng API dispatcher để tính lại ưu tiên và rà soát nhiệm vụ. Phạm vi thành viên và cao độ là snapshot lúc tạo, không tự nhận hồ sơ/đường mới; khôi phục mẫu để tạo vùng khác. Cập nhật tay sau tạo vùng sẽ bị mốc nước vùng tiếp theo ghi đè về độ sâu tính theo cao độ gốc.
+
+Dòng chảy tương đối (x,y), chuẩn Euclid <= 0.8. Với vector đơn vị hướng cạnh u, thời gian mới = thời gian nền/(1 + dot(current,u)). Tất cả trọng số không âm; đường 10 phút theo +X với dòng (0.5,0) mất 6.6667 phút đi, 20 phút về. Dijkstra và MultiStopFleet dùng cùng hàm TravelMinutes; chặng đã bắt đầu giữ thời lượng tại lúc xuất phát. BFS vẫn đúng về khả năng kết nối vì dòng chỉ đổi thời gian, không loại cạnh. Không sửa Contracts; không thay tốc độ theo tải (độ sâu theo tải vẫn giữ). Không mô phỏng dòng đủ mạnh làm mất khả năng đi ngược. Không có mô hình mưa thực, GIS, cao độ đo đạc hay dự báo. CSV xuất bản đồ chỉ chứa thời gian nền và độ sâu hiện tại, không chứa vùng/dòng.
+
+Độ phức tạp: tạo vùng O(E+R); cập nhật snapshot hiện dùng quét danh sách O(E^2+R^2) trường hợp xấu nhất, cộng chi phí refresh của dispatcher cho mỗi thay đổi. Dijkstra giữ nguyên độ phức tạp, phép chiếu O(1). Có thể cải tiến cập nhật hàng loạt và chỉ mục vùng sau.
+
+Kiểm thử: dùng bản đồ 6 điểm hoặc 20 điểm, tạo vùng phủ bản đồ, hẹn 120 rồi 100; kiểm tra bảng đường, lịch, BFS. Đặt dòng (0.5,0), xem bảng thời gian đi/về và chạy Phòng thuật toán. Đặt (0,0) để trở lại thời gian nền. Kiểm tra 5 MSTest RegionalFloodTests. Chưa chạy .NET SDK tại môi trường đóng gói.

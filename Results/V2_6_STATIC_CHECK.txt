@@ -1,0 +1,4 @@
+PASS verify_static.py; 5 oracle Python scripts passed (fixture, dense20, multistop, load depth, dynamic/partial).
+All old Data, Contracts, Core/Dispatch bytes unchanged.
+3 new MSTest methods authored, not executed; no dotnet SDK.
+No runtime or FPS verification.

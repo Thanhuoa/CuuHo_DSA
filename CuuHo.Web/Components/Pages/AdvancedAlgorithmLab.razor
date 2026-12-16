@@ -1,0 +1,96 @@
+<article class="panel advanced-lab">
+    <div class="eyebrow">PHÒNG THỰC HÀNH / V3.6</div>
+    <h2>Giải thuật nâng cao</h2>
+    <p>Thao tác với Core C# thật trên dữ liệu học tập riêng. Không thay đổi phiên cứu hộ. Truy vết chỉ dùng trong phòng thực hành hoặc khi gọi API truy vết.</p>
+    <div class="actions lab-tabs" role="group" aria-label="Chọn giải thuật">
+        @foreach(var item in Tabs){var name=item;<button class="@(tab==name?"":"secondary")" @onclick="()=>tab=name">@name</button>}
+    </div>
+    @if(tab=="AVL")
+    {
+        <h3>AVL — nhật ký cân bằng</h3><p>Khóa (thời điểm, ID); trong demo thời điểm cố định để dễ quan sát. Hệ số cân bằng = chiều cao trái − phải.</p>
+        <div class="fields"><label>ID nhật ký<input type="number" min="-999" max="999" @bind="avlKey" /></label><label>Chuỗi thử xoay<select @bind="avlPattern"><option>LL</option><option>RR</option><option>LR</option><option>RL</option></select></label></div>
+        <div class="actions"><button @onclick="InsertAvl">Chèn một khóa</button><button class="secondary" @onclick="RunRotation">Thử phép xoay</button><button class="secondary" @onclick="ResetAvl">Xóa cây</button></div>
+        <p role="status">@avlMessage</p>
+        var views=tree.Snapshot();
+        <p><b>Chiều cao @tree.Height · @views.Length khóa · @(tree.IsBalanced()?"Cân bằng":"Không cân bằng")</b></p>
+        @if(views.Length>0)
+        {
+            <div class="lab-visual"><svg viewBox="@($"0 0 720 {65+tree.Height*62}")" role="img" aria-label="Cây AVL thực tế">
+                @foreach(var node in views.Where(n=>n.Path.Length>0)) { var pos=TreePos(node.Path);var parent=TreePos(node.Path[..^1]);<line x1="@F(parent.X)" y1="@F(parent.Y)" x2="@F(pos.X)" y2="@F(pos.Y)" stroke="#91a4b5" stroke-width="2"/> }
+                @foreach(var node in views){var pos=TreePos(node.Path);<g><circle cx="@F(pos.X)" cy="@F(pos.Y)" r="17" fill="#087dac" stroke="white" stroke-width="2"/><text x="@F(pos.X)" y="@F(pos.Y+4)" text-anchor="middle" fill="white" font-size="12">@node.Id</text><text x="@F(pos.X)" y="@F(pos.Y+30)" text-anchor="middle" fill="#334155" font-size="10">h=@node.Height, b=@node.Balance</text></g>}
+            </svg></div>
+            <div class="tablewrap"><table><thead><tr><th>Khóa</th><th>Vị trí</th><th>Chiều cao</th><th>Balance</th><th>Sự kiện</th></tr></thead><tbody>@foreach(var node in views){<tr><td>@node.Id</td><td>@(node.Path==""?"Gốc":node.Path)</td><td>@node.Height</td><td>@node.Balance</td><td>@node.Events</td></tr>}</tbody></table></div>
+        }
+        <p>Chèn khóa O(log n); truy vấn theo khoảng O(log n + k) với k kết quả; ảnh chụp O(n) nút (chuỗi đường dẫn có chi phí riêng).</p>
+    }
+    else if(tab=="BFS")
+    {
+        <h3>BFS nhiều nguồn — phát hiện cô lập</h3><p>Hai trạm 0, 4. Đường 1–2 sâu 20cm; đường 2–3 sâu 60cm. Có thể chặn đường 4–2. Nút 5 luôn cô lập.</p>
+        <div class="fields"><label>Ngưỡng độ sâu (cm)<input type="number" min="0" max="100" @bind="bfsDepth" /></label><label class="check"><input type="checkbox" @bind="bfsBlocked" /> Chặn đường 4–2</label></div><button @onclick="RunBfs">Tính và ghi bước</button>
+        @if(bfs is not null)
+        {
+            var current=bfsIndex==0?null:bfs.Steps[bfsIndex-1];
+            <p>Nguồn: @Join(bfs.Sources) · Bước @bfsIndex / @bfs.Steps.Length</p>
+            <div class="actions"><button class="secondary" disabled="@(bfsIndex==0)" @onclick="()=>bfsIndex--">Bước trước</button><button disabled="@(bfsIndex==bfs.Steps.Length)" @onclick="()=>bfsIndex++">Bước tiếp</button><button class="secondary" @onclick="()=>bfsIndex=bfs.Steps.Length">Kết quả</button></div>
+            <div class="lab-visual"><svg viewBox="0 0 420 210" role="img" aria-label="Đồ thị BFS sáu nút">
+                @foreach(var road in BfsRoads){var a=BfsPos(road.A);var b=BfsPos(road.B);bool open=road.Depth>=appliedDepth&&!(road.Id==4&&appliedBlocked);<g><line x1="@a.X" y1="@a.Y" x2="@b.X" y2="@b.Y" stroke="@(open?"#94a3b8":"#be4545")" stroke-width="3" stroke-dasharray="@(open?"none":"5 4")"/><text x="@((a.X+b.X)/2)" y="@((a.Y+b.Y)/2-6)" fill="#334155" font-size="11" text-anchor="middle">@road.Depth cm</text></g>}
+                @for(int i=0;i<6;i++){var p=BfsPos(i);int level=current is null?(bfs.Sources.Contains(i)?0:-1):current.Levels[i];<g><circle cx="@p.X" cy="@p.Y" r="19" fill="@(current?.Node==i?"#d97706":level>=0?"#15803d":"#64748b")" stroke="white" stroke-width="2"/><text x="@p.X" y="@(p.Y+4)" text-anchor="middle" fill="white" font-size="12">@i</text><text x="@p.X" y="@(p.Y+34)" fill="#334155" text-anchor="middle" font-size="11">@(level>=0?$"L{level}":"Chưa thấy")</text></g>}
+            </svg></div>
+            <p>@(current is null?"Khởi tạo hàng đợi từ tất cả các trạm.":$"Lấy nút {current.Node}; phát hiện thêm: {Join(current.Discovered)}.")</p>
+            <div class="labcells">@foreach(var id in current?.Queue??bfs.Sources){<span>@id</span>}</div><small>Hàng đợi (đầu → cuối)</small>
+            @if(bfsIndex==bfs.Steps.Length){<p><b>Nút cô lập: @Join(bfs.Isolated)</b></p>}
+        }
+        <p>BFS chuẩn O(V+E), bộ nhớ O(V); ghi toàn bộ trạng thái hàng đợi và lớp có thể cần O(V²) bộ nhớ.</p>
+    }
+    else if(tab=="Knapsack")
+    {
+        <h3>Knapsack 0/1 — chọn hàng cứu trợ</h3><p>Mỗi vật phẩm tối đa một lần. Trường hợp đồng điểm ưu tiên không chọn vật phẩm hiện tại khi truy vết.</p>
+        <div class="fields"><label>Tải trọng (kg, 0–20)<input type="number" min="0" max="20" @bind="knCapacity" /></label></div>
+        <div class="tablewrap"><table><thead><tr><th>Vật phẩm</th><th>Kg</th><th>Điểm</th><th>Được chọn (kết quả cuối)</th></tr></thead><tbody>@for(int i=0;i<goods.Length;i++){var g=goods[i];<tr><td>@g.Ten</td><td>@g.KhoiLuong</td><td>@g.GiaTriUuTien</td><td>@(kn?.SelectedIndices.Contains(i)==true?"Có":"—")</td></tr>}</tbody></table></div>
+        <button @onclick="RunKnapsack">Tính bảng DP</button>
+        @if(kn is not null){<p><b>@kn.Selected.Sum(g=>g.KhoiLuong) kg · @kn.Selected.Sum(g=>g.GiaTriUuTien) điểm (tải đã tính: @appliedCapacity kg)</b></p><div class="actions"><button class="secondary" disabled="@(knRow==0)" @onclick="()=>knRow--">Hàng trước</button><button disabled="@(knRow==goods.Length)" @onclick="()=>knRow++">Hàng tiếp</button><button class="secondary" @onclick="()=>knRow=goods.Length">Toàn bảng</button></div><div class="tablewrap"><table class="dp-table"><thead><tr><th>i / w</th>@for(int j=0;j<=appliedCapacity;j++){<th>@j</th>}</tr></thead><tbody>@for(int i=0;i<=knRow;i++){<tr><th>@i</th>@for(int j=0;j<=appliedCapacity;j++){<td class="@(i==goods.Length&&j==appliedCapacity?"dp-best":"")">@(kn.Table[i,j])</td>}</tr>}</tbody></table></div><p>DP[i,w] = max(bỏ món i, lấy món i nếu đủ tải). Bảng hiển thị theo từng hàng đã tính.</p>}
+        <p>Thời gian O(nW), bộ nhớ O(nW) để truy vết lựa chọn.</p>
+    }
+    else if(tab=="Spatial Hash")
+    {
+        <h3>Spatial Hash — tìm điểm trong bán kính</h3><p>Ô 100m; tọa độ âm dùng floor. Tìm theo ô ứng viên rồi kiểm tra khoảng cách Euclid thật.</p>
+        <div class="fields"><label>X (-100–300)<input type="number" @bind="spX" /></label><label>Y (-100–300)<input type="number" @bind="spY" /></label><label>Bán kính (0–250m)<input type="number" @bind="spRadius" /></label></div><button @onclick="RunSpatial">Tìm và ghi ô đã xét</button>
+        @if(sp is not null){<div class="lab-visual"><svg viewBox="0 0 430 430" role="img" aria-label="Lưới không gian và vòng tròn truy vấn"><rect x="15" y="15" width="400" height="400" fill="#e4edf3"/>@foreach(var cell in sp.Scanned){if(cell.X>=-1&&cell.X<3&&cell.Y>=-1&&cell.Y<3){<rect x="@(115+cell.X*100)" y="@(215-cell.Y*100)" width="100" height="100" fill="#b0d6e6" stroke="none"/>}}@for(int i=0;i<=4;i++){<g><line x1="@(15+i*100)" y1="15" x2="@(15+i*100)" y2="415" stroke="#94a3b8"/><line x1="15" y1="@(15+i*100)" x2="415" y2="@(15+i*100)" stroke="#94a3b8"/></g>}<circle cx="@(115+appliedX)" cy="@(315-appliedY)" r="@appliedRadius" fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="6 4"/><circle cx="@(115+appliedX)" cy="@(315-appliedY)" r="4" fill="#d97706"/>@foreach(var point in points){<g><circle cx="@(115+point.X)" cy="@(315-point.Y)" r="8" fill="@(sp.Matches.Any(t=>t.Id==point.Id)?"#15803d":"#64748b")" stroke="white"/><text x="@(115+point.X)" y="@(303-point.Y)" text-anchor="middle" font-size="11" fill="#334155">#@point.Id</text></g>}</svg></div><p>Ô đã xét: @sp.Scanned.Length · Kết quả: @Join(sp.Matches.Select(t=>t.Id))</p><div class="tablewrap"><table><thead><tr><th>Ô có dữ liệu (x,y)</th><th>ID hồ sơ</th><th>Được xét?</th></tr></thead><tbody>@foreach(var c in grid.Snapshot()){<tr><td>(@c.X, @c.Y)</td><td>@Join(c.Ids)</td><td>@(sp.Scanned.Contains((c.X,c.Y))?"Có":"Không")</td></tr>}</tbody></table></div>}
+        <p>Chi phí kỳ vọng phụ thuộc số ô được duyệt và số hồ sơ ứng viên; xấu nhất có thể O(n) hồ sơ.</p>
+    }
+    else
+    {
+        <h3>Multinomial Naive Bayes — phân loại mức khẩn cấp</h3><p>6 câu train giả lập riêng cho phòng học (2 mỗi nhãn); không dùng để đánh giá độ chính xác hệ thống. Token ngoài từ vựng bị bỏ qua; hòa điểm ưu tiên nhãn cao hơn.</p>
+        <details><summary>Xem tập train</summary>@for(int i=0;i<train.Length;i++){<p>@LabelOf(labels[i]): @train[i]</p>}</details>
+        <label>Nội dung cầu cứu giả lập<textarea rows="3" maxlength="300" @bind="bayesInput"></textarea></label><button @onclick="RunBayes">Phân loại và giải thích</button>
+        @if(bayes is not null){<p><b>Dự đoán: @LabelOf(bayes.Label) · Từ vựng V = @bayes.Vocabulary</b></p><div class="tablewrap"><table><thead><tr><th>Nhãn</th><th>Số câu</th><th>Tổng token</th><th>Log prior</th><th>Log score</th></tr></thead><tbody>@for(int c=0;c<3;c++){<tr><td>@LabelOf((MucKhanCap)c)</td><td>@(bayes.Documents[c])</td><td>@(bayes.Totals[c])</td><td>@(bayes.Priors[c].ToString("0.000"))</td><td>@(bayes.Scores[c].ToString("0.000"))</td></tr>}</tbody></table><table><thead><tr><th>Token</th><th>Đếm T/TB/C</th><th>Log cộng T/TB/C</th></tr></thead><tbody>@foreach(var w in bayes.Words){<tr><td>@w.Word @(w.Known?"":"(ngoài từ vựng)")</td><td>@Join(w.Counts)</td><td>@string.Join(" / ",w.LogContribution.Select(x=>x.ToString("0.000")))</td></tr>}</tbody></table></div>}
+        <p>Laplace: P(w|c) = (count(w,c)+1)/(total(c)+V). Cộng log prior và log xác suất từng token để tránh tràn số nhỏ. Điểm log không phải phần trăm xác suất.</p>
+    }
+</article>
+@code {
+    private static readonly string[] Tabs=["AVL","BFS","Knapsack","Spatial Hash","Naive Bayes"];
+    private string tab="AVL";
+    private AvlTree tree=new();private int avlKey=30;private string avlPattern="LL",avlMessage="Chèn khóa hoặc thử chuỗi xoay.";private int avlOps;
+    private void ResetAvl(){tree=new();avlOps=0;avlMessage="Đã xóa cây.";}
+    private void InsertAvl(){if(avlOps>=32){avlMessage="Giới hạn 32 thao tác chèn.";return;}if(avlKey< -999||avlKey>999){avlMessage="ID trong khoảng -999 đến 999.";return;}var rotations=tree.GhiWithTrace(DateTime.UnixEpoch,avlKey,"Demo");avlOps++;avlMessage=rotations.Length==0?$"Chèn #{avlKey}: không cần xoay.":string.Join("; ",rotations);}
+    private void RunRotation(){ResetAvl();int[] seq=avlPattern switch{"RR"=>[10,20,30],"LR"=>[30,10,20],"RL"=>[10,30,20],_=>[30,20,10]};var msgs=new List<string>();foreach(int key in seq){avlKey=key;InsertAvl();msgs.Add(avlMessage);}avlMessage=string.Join(" | ",msgs);}
+    private static (double X,double Y) TreePos(string path){double left=0,width=720;foreach(char c in path){width/=2;if(c=='R')left+=width;}return(left+width/2,28+path.Length*62);}
+    private static string F(double n)=>n.ToString("0.###",CultureInfo.InvariantCulture);
+    private static string Join(IEnumerable<int> ids){var a=ids.ToArray();return a.Length==0?"—":string.Join(", ",a);}
+    private static readonly (int Id,int A,int B,int Depth)[] BfsRoads=[(1,0,1,60),(2,1,2,20),(3,2,3,60),(4,4,2,60)];
+    private static (int X,int Y) BfsPos(int id)=>id switch {0=>(35,55),1=>(145,55),2=>(255,55),3=>(365,55),4=>(255,155),_=>(35,155)};
+    private int bfsDepth=30,appliedDepth,bfsIndex;private bool bfsBlocked=true,appliedBlocked;private BfsTrace? bfs;
+    private void RunBfs(){appliedDepth=Math.Clamp(bfsDepth,0,100);appliedBlocked=bfsBlocked;var g=new RescueGraph();for(int i=0;i<6;i++){var p=BfsPos(i);g.ThemNut(new(){Id=i,Ten=$"Nút {i}",X=p.X,Y=p.Y,LaTramCuuHo=i==0||i==4});}foreach(var r in BfsRoads)g.ThemDuong(new(){Id=r.Id,TuNut=r.A,DenNut=r.B,ThoiGianPhut=1,MucNuocCm=r.Depth,BiChan=r.Id==4&&appliedBlocked});bfs=new MultiSourceBfs().Trace(g,new(){MucNuocToiThieuCm=appliedDepth});bfsIndex=0;}
+    private readonly HangCuuTro[] goods=[new(){Ten="Nước",KhoiLuong=2,GiaTriUuTien=6},new(){Ten="Thực phẩm",KhoiLuong=3,GiaTriUuTien=10},new(){Ten="Sơ cứu",KhoiLuong=4,GiaTriUuTien=12},new(){Ten="Áo phao",KhoiLuong=5,GiaTriUuTien=13}];
+    private int knCapacity=5,appliedCapacity,knRow;private KnapsackTrace? kn;
+    private void RunKnapsack(){appliedCapacity=Math.Clamp(knCapacity,0,20);kn=new KnapsackSolver().Trace(goods,appliedCapacity);knRow=0;}
+    private readonly SpatialHashGrid grid=new(100);private readonly TinCauCuu[] points=[new(){Id=1,X=-20,Y=30},new(){Id=2,X=40,Y=30},new(){Id=3,X=90,Y=90},new(){Id=4,X=150,Y=40},new(){Id=5,X=210,Y=180},new(){Id=6,X=20,Y=-20}];
+    private int spX=50,spY=50,spRadius=80,appliedX,appliedY,appliedRadius;private SpatialQueryTrace? sp;
+    private void RunSpatial(){appliedX=Math.Clamp(spX,-100,300);appliedY=Math.Clamp(spY,-100,300);appliedRadius=Math.Clamp(spRadius,0,250);sp=grid.Trace(appliedX,appliedY,appliedRadius);}
+    private readonly string[] train=["nước thấp an toàn","nhà cao an toàn","nước dâng cần sơ tán","cần sơ tán trẻ em","bị thương cần cứu ngay","người bị thương nguy hiểm"];
+    private readonly MucKhanCap[] labels=[MucKhanCap.Thap,MucKhanCap.Thap,MucKhanCap.TrungBinh,MucKhanCap.TrungBinh,MucKhanCap.Cao,MucKhanCap.Cao];
+    private readonly NaiveBayesClassifier model=new();private string bayesInput="bị thương cần cứu ngay";private BayesTrace? bayes;
+    private static string LabelOf(MucKhanCap label)=>label switch{MucKhanCap.Thap=>"Thấp",MucKhanCap.TrungBinh=>"Trung bình",_=>"Cao"};
+    private void RunBayes()=>bayes=model.Trace(bayesInput.Length>300?bayesInput[..300]:bayesInput);
+    protected override void OnInitialized(){RunRotation();RunBfs();RunKnapsack();foreach(var p in points)grid.Them(p);RunSpatial();model.HuanLuyen(train,labels);RunBayes();}
+}

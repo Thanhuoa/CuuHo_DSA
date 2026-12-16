@@ -1,0 +1,52 @@
+@page "/login"
+@using CuuHo.Web.Auth
+@using Microsoft.AspNetCore.Components.Authorization
+<PageTitle>Đăng nhập – Cứu hộ lũ lụt</PageTitle>
+
+<div class="login-page">
+    <form class="login-card" method="post" action="/auth/login" data-enhance="false">
+        <AntiforgeryToken />
+        <div class="brand login-brand"><span class="brandmark">✚</span><div><b>CỨU HỘ LŨ LỤT</b><small>TRUNG TÂM ĐIỀU PHỐI</small></div></div>
+        <h1>Đăng nhập</h1>
+
+        @if (currentUser is not null)
+        {
+            <div class="notice">Bạn đang đăng nhập với tài khoản <b>@currentUser</b>. <a href="/">Vào hệ thống</a></div>
+        }
+        @if (Error == "1")
+        {
+            <div class="notice warning" role="alert">Sai tên đăng nhập hoặc mật khẩu.</div>
+        }
+        @if (LoggedOut == "1")
+        {
+            <div class="notice" role="status">Đã đăng xuất.</div>
+        }
+
+        <label>Tên đăng nhập<input name="UserName" autocomplete="username" required autofocus /></label>
+        <label>Mật khẩu<input name="Password" type="password" autocomplete="current-password" required /></label>
+        <label class="check"><input type="checkbox" name="RememberMe" value="true" /> Ghi nhớ đăng nhập</label>
+        <input type="hidden" name="ReturnUrl" value="@(ReturnUrl ?? "/")" />
+        <button type="submit">Đăng nhập</button>
+
+        <div class="login-hint">
+            <b>Tài khoản demo</b>
+            <span>Quản trị: <code>admin</code> / <code>admin123</code> – toàn quyền điều phối, bản đồ, mô phỏng.</span>
+            <span>Người dân: <code>client</code> / <code>client123</code> – gửi tin cầu cứu, xem bản đồ và khu cô lập.</span>
+        </div>
+    </form>
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery] private string? Error { get; set; }
+    [SupplyParameterFromQuery] private string? LoggedOut { get; set; }
+    private string? currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null) return;
+        var user = (await AuthState).User;
+        if (user.Identity?.IsAuthenticated == true) currentUser = user.Identity.Name;
+    }
+}

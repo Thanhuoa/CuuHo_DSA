@@ -1,0 +1,142 @@
+[
+  {
+    "Time": "2026-12-01T01:20:00Z",
+    "Width": 340,
+    "Height": 230,
+    "Total": 30,
+    "Waiting": 10,
+    "Aboard": 8,
+    "Safe": 12,
+    "Nodes": [
+      {
+        "Id": 0,
+        "Name": "Trạm A",
+        "X": 45,
+        "Y": 140,
+        "Station": true,
+        "Waiting": 0,
+        "Saved": 12,
+        "Water": 0
+      },
+      {
+        "Id": 1,
+        "Name": "Khu C",
+        "X": 295,
+        "Y": 140,
+        "Station": false,
+        "Waiting": 10,
+        "Saved": 0,
+        "Water": 60
+      }
+    ],
+    "Roads": [
+      {
+        "From": 0,
+        "To": 1,
+        "Depth": 60,
+        "Blocked": false
+      }
+    ],
+    "Boats": [
+      {
+        "Id": 1,
+        "X": 295,
+        "Y": 140,
+        "Load": 8,
+        "Capacity": 8,
+        "Fuel": 90,
+        "Phase": "Quay về"
+      },
+      {
+        "Id": 2,
+        "X": 45,
+        "Y": 140,
+        "Load": 0,
+        "Capacity": 6,
+        "Fuel": 100,
+        "Phase": "Rảnh"
+      }
+    ],
+    "Stations": [
+      {
+        "Id": 0,
+        "Capacity": 20,
+        "Occupied": 12,
+        "Reserved": 8,
+        "Water": 100,
+        "Food": 100,
+        "Medical": 20
+      }
+    ]
+  },
+  {
+    "Time": "2026-12-01T01:20:00Z",
+    "Width": 340,
+    "Height": 230,
+    "Total": 30,
+    "Waiting": 10,
+    "Aboard": 8,
+    "Safe": 12,
+    "Nodes": [
+      {
+        "Id": 0,
+        "Name": "Trạm A",
+        "X": 45,
+        "Y": 140,
+        "Station": true,
+        "Waiting": 0,
+        "Saved": 12,
+        "Water": 0
+      },
+      {
+        "Id": 1,
+        "Name": "Khu C",
+        "X": 295,
+        "Y": 140,
+        "Station": false,
+        "Waiting": 10,
+        "Saved": 0,
+        "Water": 60
+      }
+    ],
+    "Roads": [
+      {
+        "From": 0,
+        "To": 1,
+        "Depth": 60,
+        "Blocked": false
+      }
+    ],
+    "Boats": [
+      {
+        "Id": 1,
+        "X": 295,
+        "Y": 140,
+        "Load": 8,
+        "Capacity": 8,
+        "Fuel": 90,
+        "Phase": "Quay về"
+      },
+      {
+        "Id": 2,
+        "X": 45,
+        "Y": 140,
+        "Load": 0,
+        "Capacity": 6,
+        "Fuel": 100,
+        "Phase": "Rảnh"
+      }
+    ],
+    "Stations": [
+      {
+        "Id": 0,
+        "Capacity": 20,
+        "Occupied": 12,
+        "Reserved": 9,
+        "Water": 100,
+        "Food": 100,
+        "Medical": 20
+      }
+    ]
+  }
+]

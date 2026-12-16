@@ -1,0 +1,2 @@
+PASS kiểm tra tĩnh: Contracts SHA-256, XML, project references, 4 project trong Solution, mẫu collection cấm, schema/fixture cơ bản và tách train/test.
+24 file Core; 5 csproj (4 chính + 1 tiện ích). Không xác nhận build/test C#.
